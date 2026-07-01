@@ -1,0 +1,655 @@
+/* Apologetic, Calm, Mature Theme */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* Default / Apology Mode: Regretful, Cold, Reflective */
+    /* Living Background: Slow breathing, sad/regretful/evening colors */
+    /* Cooler, slightly darker shift for evening feel */
+    background: linear-gradient(270deg, #e3e6e8, #cfd8dc, #dce2e5, #eceff1);
+    background-size: 400% 400%;
+    animation: breathingGradient 20s ease infinite alternate;
+    /* Slow breathing motion */
+    font-family: 'Lora', serif;
+    /* Premium soft serif */
+    color: #4a5568;
+    /* Soft charcoal base */
+    transition: background 1.5s ease;
+}
+
+@keyframes breathingGradient {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+
+body.apology-mode {
+    align-items: flex-start;
+    padding-top: 30px;
+    padding-bottom: 30px;
+}
+
+/* Add subtle grain/noise for texture depth via pseudo-element on body key */
+body.apology-mode::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    /* Noise texture overlay */
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.3;
+    /* Reduced for subtlety */
+}
+
+/* Lined Paper Pattern for Apology Mode */
+body.apology-mode {
+    background-color: #f2f4f6;
+    /* Cool neutral background */
+}
+
+body.apology-mode .container {
+    /* Specific overrides for apology pages */
+    box-shadow: 0 5px 30px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0, 0, 0, 0.02);
+    /* Faint vignette feel on container itself? No, keep container clean. */
+}
+
+/* Asking Mode: Slightly darker, heavier, serious - SINGLE CALM STYLE */
+body.asking-mode {
+    /* Calm, muted, serious gradient. No dark slate. */
+    background: linear-gradient(135deg, #dbe2ef, #c3cbdc);
+    /* Muted evening blue */
+    background-size: 100% 100%;
+    /* Static or very slow if animated */
+    animation: none;
+    /* User requested stable/calm */
+}
+
+/* Remove individual step gradients to ensure consistency */
+/* Apology Mode is governed by default body style or specific override below */
+
+/* Page 5 (Thank You) - Optional: can keep slight variation or match asking mode. 
+   User said "Background slightly lighter than asking pages" for Page 5.
+   Let's keep a specific override just for Page 5 if needed, or make it part of apology mode logic?
+   User said "For stepIndex 5 and above... Apply apology-mode". 
+   Wait, Page 5 is index 4. Page 6 is index 5.
+   So Page 5 is still asking-mode visually but "Thank you".
+   Let's just override Page 5 (step-4) to be lighter as requested previously.
+*/
+body.asking-mode.step-4 {
+    background: linear-gradient(135deg, #f0f4f8, #d9e2e8);
+}
+
+/* Vignette for Page 5 only */
+body.asking-mode.step-4::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.05) 100%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+@keyframes calmGradient {
+    0% {
+        background-position: 0% 50%
+    }
+
+    50% {
+        background-position: 100% 50%
+    }
+
+    100% {
+        background-position: 0% 50%
+    }
+}
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+#app {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    /* Ensure z-index works */
+    z-index: 10;
+    /* Above emoji layer */
+}
+
+/* Floating Emoji Layer */
+.emoji-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    /* Non-clickable */
+    /* Atmospheric Effects */
+    background: radial-gradient(circle, transparent 60%, rgba(0, 0, 0, 0.06) 100%);
+    /* Very soft dark vignette */
+    filter: blur(0.5px);
+    /* Minimal blur on emojis only (was 2px) to reduce haze */
+    z-index: 1;
+    /* Below #app (10) but above body background */
+}
+
+.emoji {
+    position: absolute;
+    bottom: -50px;
+    /* Start below screen */
+    opacity: 0;
+    /* Fade in/out handled by animation */
+
+    /* Default (Asking Mode) variables */
+    left: var(--left);
+    font-size: var(--size);
+    animation: floatUp var(--duration) linear infinite;
+    animation-delay: var(--delay);
+}
+
+/* Intensity Control based on Body Class */
+
+/* 1. Asking Mode (Steps 0-3) - Default behaviors (already set above) */
+/* Slightly more visible defined by keyframes below */
+
+/* 2. Thank You Page (Step 4) */
+body.asking-mode.step-4 .emoji {
+    animation-duration: calc(var(--duration) * 1.5);
+    /* Slower */
+    filter: opacity(0.8);
+    /* Medium visibility (was 0.7) */
+}
+
+/* 3. Apology Mode (Step 5+) */
+body.apology-mode .emoji {
+    animation-duration: calc(var(--duration) * 3);
+    /* Very slow */
+    filter: opacity(0.5);
+    /* Softer but clearly visible (was 0.4) */
+}
+
+
+
+/* Restored full emoji count for apology mode to match asking pages intensity */
+/* Previous reduction rules removed */
+
+@keyframes floatUp {
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 0.6;
+        /* Increased visibility (was 0.25) */
+    }
+
+    90% {
+        opacity: 0.6;
+        /* Consistent higher visibility */
+    }
+
+    100% {
+        transform: translateY(-110vh) rotate(20deg);
+        /* Move up past viewport */
+        opacity: 0;
+    }
+}
+
+.container {
+    /* Improved Container Design: Natural Depth Letter Card */
+    width: 90%;
+    max-width: 500px;
+
+    /* Paper Texture: Faint noise overlay on top of soft gradient */
+    background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E"),
+        linear-gradient(to bottom, #ffffff, #fdfbf7);
+
+    /* Mobile First: Compact Padding & Radius */
+    padding: 2rem 1.5rem;
+    border-radius: 20px;
+
+    /* Layered shadows for natural, non-glowing presence */
+    box-shadow:
+        0 20px 40px -10px rgba(0, 0, 0, 0.06),
+        /* Grounding shadow */
+        0 2px 10px -1px rgba(0, 0, 0, 0.03),
+        /* Soft paper curvature */
+        inset 0 0 15px rgba(0, 0, 0, 0.03);
+    /* Detail shadow */
+
+    /* Faint border using low-opacity grey for definition */
+    border: 1px solid rgba(0, 0, 0, 0.03);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+
+    /* Improved Backdrop Blur for glass/paper hybrid feel */
+    backdrop-filter: blur(6px);
+    /* Reduced from 8px for better clarity */
+    -webkit-backdrop-filter: blur(6px);
+
+    /* Animation base state (Visible) */
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    /* Smooth slow entrance */
+}
+
+/* Helper classes for JS transition */
+.container.fade-out {
+    opacity: 0;
+    transform: translateY(15px);
+    /* Start slightly visible down, clear upward movement on entrance */
+}
+
+.container.fade-in {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Container Variations by Page Mode */
+
+/* 1. Asking Mode (Default/Steps 0-3): Slightly heavier, darker shadow + tone */
+body.asking-mode .container {
+    background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E"),
+        linear-gradient(to bottom, #fdfbf7, #f4f1ea);
+    /* Slightly darker/heavier warm paper */
+    box-shadow:
+        0 25px 50px -10px rgba(0, 0, 0, 0.09),
+        /* Stronger shadow */
+        0 2px 10px -1px rgba(0, 0, 0, 0.05),
+        /* Soft paper curvature */
+        inset 0 0 15px rgba(0, 0, 0, 0.03);
+}
+
+/* 2. Thank You Page (Step 4): Neutral, Relief */
+body.asking-mode.step-4 .container {
+    background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E"),
+        linear-gradient(to bottom, #ffffff, #fdfbf7);
+    /* Balanced (Standard) */
+    box-shadow:
+        0 20px 40px -10px rgba(0, 0, 0, 0.06),
+        /* Natural balanced shadow */
+        0 2px 10px -1px rgba(0, 0, 0, 0.03),
+        /* Soft paper curvature */
+        inset 0 0 15px rgba(0, 0, 0, 0.03);
+}
+
+/* 3. Apology Mode (Step 5+): Lined Paper / Notebook Style */
+body.apology-mode .container {
+    /* Paper Base */
+    background-color: #fffdfc;
+    /* Warm bright paper */
+    background-image:
+        /* Notebook Lines - Distinct light grey */
+        repeating-linear-gradient(transparent,
+            transparent 29px,
+            rgba(0, 0, 0, 0.05) 30px);
+
+    /* Paper Dimensions & Feel */
+    width: 90%;
+    max-width: 550px;
+    border-radius: 8px;
+    /* Slightly rounded corners as requested */
+    border: none;
+
+    /* Typography Alignment */
+    /* Match grid */
+    padding: 2.2rem 2rem 3rem 2rem;
+    margin-top: 0.5rem;
+    /* Increased top padding significantly */
+    /* Mobile padding */
+    text-align: left;
+    /* Letter format */
+
+    /* Natural Paper Shadow (Non-floating) */
+    box-shadow:
+        0 1px 3px rgba(0, 0, 0, 0.05),
+        0 5px 15px rgba(0, 0, 0, 0.05),
+        /* Soft paper curvature */
+        inset 0 0 15px rgba(0, 0, 0, 0.03);
+}
+
+/* Heading for Apology Mode */
+body.apology-mode .title {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    flex-shrink: 0 !important;
+
+    text-align: center;
+    font-size: 1.8rem;
+    line-height: 1.3;
+    font-weight: 700;
+
+    margin-top: 1rem;
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+
+    color: #1a202c !important;
+    position: relative;
+    z-index: 100;
+    width: 100%;
+    transform: none !important;
+    height: auto !important;
+}
+
+/* Visual Separator (Deep Red Heart/Divider) */
+body.apology-mode .title::after {
+    content: "♥";
+    /* Simple heart as per reference/theme */
+    display: block;
+    font-size: 1.2rem;
+    color: #d32f2f;
+    /* Deep red for emotion (Apology/Love) */
+    margin-top: 10px;
+    font-weight: normal;
+}
+
+/* Body Text for Apology Mode */
+body.apology-mode .description {
+    font-family: 'Courier New', Courier, monospace;
+    /* Typewriter/Handwritten feel requested by reference */
+    font-size: 1rem;
+    /* Improved readability */
+    color: #2d3748;
+    /* Darker contrast */
+    margin-bottom: 2rem;
+    line-height: 1.6 !important;
+    /* Force alignment */
+    text-align: left;
+    width: 100%;
+    max-width: 100%;
+    letter-spacing: -0.01em;
+    font-weight: 400;
+}
+
+/* Buttons in Apology Mode */
+body.apology-mode .btn-group {
+    justify-content: center;
+    margin-top: 1rem;
+}
+
+/* Button styles for apology mode now inherit from global premium styles */
+
+/* Helper classes for JS transition */
+.container.fade-out {
+    opacity: 0;
+}
+
+.container.fade-in {
+    opacity: 1;
+}
+
+/* Remove old keyframe animation or keep for initial load only if needed
+   Actually, let's keep fadeInScale for initial load but override for transitions
+   if we want scale. But user said NO zoom. So let's stick to opacity.
+*/
+@keyframes fadeInSimple {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Initial load animation */
+.container.initial-load {
+    animation: fadeInSimple 1s ease-out forwards;
+}
+
+.gif-container {
+    width: 100%;
+    height: 200px;
+    /* Mobile height */
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    border-radius: 8px;
+    /* Matching border radius */
+    background-color: #f9f9f9;
+    /* Fallback/placeholder background */
+}
+
+.gif-image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.title {
+    font-size: 1.6rem;
+    /* Mobile Size */
+    /* Comfortable, clear heading */
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: #37474f;
+    /* Deep blue-grey charcoal */
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+}
+
+.description {
+    max-height: 260px;
+    /* controls visible text area */
+    overflow-y: auto;
+    padding-right: 8px;
+    line-height: 1.8;
+    font-size: 1rem;
+    /* Mobile Size */
+    /* Slightly larger for easier reading */
+    line-height: 1.6;
+    /* Generous line spacing for letter feel */
+    margin-bottom: 1.5rem;
+    color: #546e7a;
+    /* Muted blue-grey */
+    width: 100%;
+    max-width: 90%;
+    /* prevent lines from being too long to read */
+}
+
+.description::-webkit-scrollbar {
+    width: 5px;
+}
+
+.description::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+}
+
+
+.btn-group {
+    display: flex;
+    gap: 1rem;
+    flex-direction: column;
+    /* Mobile: One above another */
+    width: 100%;
+    justify-content: center;
+}
+
+/* Button Styling for "Premium" Feel */
+button {
+    /* Layout & Sizing - Conserving existing responsive structure */
+    padding: 12px 24px;
+    width: 100%;
+    /* Mobile base */
+
+    /* Typography */
+    font-size: 1rem;
+    font-family: inherit;
+    font-weight: 600;
+    /* Subtle weight increase for premium feel */
+    letter-spacing: 0.02em;
+    /* Gentle spacing */
+    color: #546e7a;
+    /* Muted slate blue-grey - Emotional tone */
+
+    /* Structure & Shape */
+    border: none;
+    /* Cleaner look without border */
+    border-radius: 50px;
+    /* Soft pill shape */
+    cursor: pointer;
+    outline: none;
+    position: relative;
+    /* For pseudo-elements if needed */
+
+    /* Visuals: Soft, Modern Gradient */
+    background: linear-gradient(145deg, #f0f4f8, #e1e7ec);
+    /* Very subtle depth */
+
+    /* Depth: Layered Shadow */
+    box-shadow:
+        0 4px 6px -1px rgba(50, 50, 93, 0.05),
+        0 1px 3px -1px rgba(0, 0, 0, 0.03),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    /* Highlights top edge */
+
+    /* Motion */
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    /* Smooth emotional ease */
+}
+
+button:hover {
+    /* Interaction: Subtle Lift */
+    transform: translateY(-2px);
+
+    /* Enhanced Shadow on Hover */
+    box-shadow:
+        0 7px 14px -3px rgba(50, 50, 93, 0.1),
+        0 3px 6px -2px rgba(0, 0, 0, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+
+    /* Color Shift */
+    background: linear-gradient(145deg, #ffffff, #eceff1);
+    /* Lighter, more inviting */
+    color: #37474f;
+    /* Slightly darker text */
+}
+
+button:active {
+    /* Press Effect */
+    transform: translateY(1px);
+
+    /* Receded Shadow */
+    box-shadow:
+        0 2px 4px -1px rgba(50, 50, 93, 0.05),
+        inset 0 2px 4px rgba(0, 0, 0, 0.05);
+    /* Inner shadow for press depth */
+
+    background: #cfd8dc;
+    /* Solid pressed state */
+}
+
+/* DESKTOP / TABLET OVERRIDES */
+@media (min-width: 768px) {
+    .container {
+        padding: 3.5rem 2.5rem;
+        border-radius: 24px;
+    }
+
+    body.apology-mode .container {
+        padding: 3rem 3rem 4rem 3rem;
+        border-radius: 8px;
+    }
+
+    body.apology-mode .title {
+        font-size: 1.8rem;
+        margin-bottom: 25px;
+    }
+
+    body.apology-mode .description {
+        font-size: 1.05rem;
+        margin-bottom: 2rem;
+    }
+
+    body.apology-mode button {
+        width: auto;
+        padding: 8px 24px;
+    }
+
+    body.apology-mode .btn-group {
+        flex-direction: row;
+    }
+
+    .gif-container {
+        height: 250px;
+        margin-bottom: 2rem;
+    }
+
+    .title {
+        font-size: 2rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .description {
+        font-size: 1.15rem;
+        line-height: 1.8;
+        margin-bottom: 2.5rem;
+    }
+
+    .btn-group {
+        flex-direction: row;
+        /* Horizontal */
+        gap: 1.5rem;
+        flex-wrap: wrap;
+        /* Allow wrapping if needed but default row */
+    }
+
+    button {
+        width: auto;
+        padding: 14px 32px;
+    }
+}
